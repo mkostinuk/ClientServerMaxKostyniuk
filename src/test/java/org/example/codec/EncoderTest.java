@@ -1,9 +1,10 @@
-package org.example;
+package org.example.codec;
 
+import org.example.domain.Message;
+import org.example.domain.Packet;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EncoderTest {
 
