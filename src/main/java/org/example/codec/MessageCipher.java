@@ -1,4 +1,4 @@
-package org.example;
+package org.example.codec;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;

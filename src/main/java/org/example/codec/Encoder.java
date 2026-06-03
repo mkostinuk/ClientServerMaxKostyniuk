@@ -1,4 +1,6 @@
-package org.example;
+package org.example.codec;
+
+import org.example.domain.Packet;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;

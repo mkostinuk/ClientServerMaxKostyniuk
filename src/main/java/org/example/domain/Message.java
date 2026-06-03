@@ -1,9 +1,9 @@
-package org.example;
+package org.example.domain;
 
 public class Message {
-    int cType;
-    int bUserId;
-    String message;
+    public int cType;
+    public int bUserId;
+    public String message;
 
     public Message(int cType, int bUserId, String message) {
         this.cType = cType;

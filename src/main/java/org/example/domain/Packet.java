@@ -1,9 +1,9 @@
-package org.example;
+package org.example.domain;
 
 public class Packet {
-    byte bSrc;
-    long bPktId;
-    Message bMsq;
+    public byte bSrc;
+    public long bPktId;
+    public Message bMsq;
 
     public Packet(byte bSrc, long bPktId, Message bMsq) {
         this.bSrc = bSrc;
