@@ -2,6 +2,7 @@ package org.example.pipeline;
 
 import org.example.codec.Decoder;
 import org.example.codec.Encoder;
+import org.example.domain.Inventory;
 import org.example.domain.Packet;
 import org.example.domain.Warehouse;
 
@@ -25,7 +26,7 @@ public class Server {
     private final int encriptorCount;
     private final int senderCount;
 
-    private final Warehouse warehouse = new Warehouse();
+    private final Inventory inventory;
     private final Encoder encoder = new Encoder();
     private final Decoder decoder = new Decoder();
 
@@ -44,11 +45,18 @@ public class Server {
 
     public Server(int receiverCount, int decriptorCount, int processorCount,
                   int encriptorCount, int senderCount) {
+        this(receiverCount, decriptorCount, processorCount, encriptorCount, senderCount,
+                new Warehouse());
+    }
+
+    public Server(int receiverCount, int decriptorCount, int processorCount,
+                  int encriptorCount, int senderCount, Inventory inventory) {
         this.receiverCount = receiverCount;
         this.decriptorCount = decriptorCount;
         this.processorCount = processorCount;
         this.encriptorCount = encriptorCount;
         this.senderCount = senderCount;
+        this.inventory = inventory;
     }
 
     public void start() {
@@ -72,7 +80,7 @@ public class Server {
             decriptorPool.submit(new Decriptor(rawIn, decoded, decoder, POISON_BYTES));
         }
         for (int i = 0; i < processorCount; i++) {
-            processorPool.submit(new Processor(decoded, responses, warehouse, POISON_PACKET));
+            processorPool.submit(new Processor(decoded, responses, inventory, POISON_PACKET));
         }
         for (int i = 0; i < encriptorCount; i++) {
             encriptorPool.submit(new Encriptor(responses, rawOut, encoder, POISON_PACKET));
@@ -106,8 +114,8 @@ public class Server {
         shutdownAndWait(senderPool);
     }
 
-    public Warehouse warehouse() {
-        return warehouse;
+    public Inventory inventory() {
+        return inventory;
     }
 
     private static <T> void poison(BlockingQueue<T> queue, T pill, int count)

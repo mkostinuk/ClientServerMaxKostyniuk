@@ -24,6 +24,6 @@ public class Main {
         Thread.sleep(500);
         server.stop();
 
-        System.out.println("Buckwheat in stock: " + server.warehouse().getQuantity("buckwheat"));
+        System.out.println("Buckwheat in stock: " + server.inventory().getQuantity("buckwheat"));
     }
 }
