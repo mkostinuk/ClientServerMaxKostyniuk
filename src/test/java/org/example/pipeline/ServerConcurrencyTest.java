@@ -47,7 +47,7 @@ class ServerConcurrencyTest {
 
         server.stop();
 
-        assertThat(server.warehouse().getQuantity("buckwheat")).isEqualTo(threads * perThread);
+        assertThat(server.inventory().getQuantity("buckwheat")).isEqualTo(threads * perThread);
     }
 
     @Test

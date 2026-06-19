@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class Warehouse {
+public class Warehouse implements Inventory {
 
     private final Set<String> groups = ConcurrentHashMap.newKeySet();
     private final Map<String, AtomicInteger> quantities = new ConcurrentHashMap<>();
