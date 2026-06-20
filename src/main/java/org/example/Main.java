@@ -1,29 +1,32 @@
 package org.example;
 
-import org.example.domain.CommandType;
-import org.example.domain.Message;
-import org.example.domain.Packet;
-import org.example.pipeline.Server;
+import org.example.db.Database;
+import org.example.db.ProductService;
+import org.example.domain.StoreService;
+import org.example.http.HttpStoreServer;
+import org.example.http.JwtService;
+import org.example.http.Users;
+import org.example.net.StoreServerTCP;
+import org.example.net.StoreServerUDP;
 
 public class Main {
 
-    public static void main(String[] args) throws InterruptedException {
+    public static void main(String[] args) throws Exception {
+        Database database = Database.inMemory("store");
+        database.initSchema();
+        ProductService products = new ProductService(database);
 
-        Server server = new Server(2, 2, 4, 3, 5);
-        server.start();
+        StoreServerTCP tcp = new StoreServerTCP(5000, new StoreService(products));
+        tcp.start();
 
-        server.submit(new Packet((byte) 1, 1L,
-                new Message(CommandType.ADD_GROUP.code(), 7, "cereal;;")));
-        server.submit(new Packet((byte) 1, 2L,
-                new Message(CommandType.ADD_PRODUCT.code(), 7, "cereal;buckwheat;")));
-        for (int i = 0; i < 5; i++) {
-            server.submit(new Packet((byte) 1, 10L + i,
-                    new Message(CommandType.DEPOSIT.code(), 7, "cereal;buckwheat;100")));
-        }
+        StoreServerUDP udp = new StoreServerUDP(5001, new StoreService(products));
+        udp.start();
 
-        Thread.sleep(500);
-        server.stop();
+        Users users = new Users();
+        users.add("admin", "admin");
+        HttpStoreServer http = new HttpStoreServer(8080, products, new JwtService("change-me"), users);
+        http.start();
 
-        System.out.println("Buckwheat in stock: " + server.inventory().getQuantity("buckwheat"));
+        System.out.println("TCP " + tcp.port() + ", UDP " + udp.port() + ", HTTP " + http.port());
     }
 }

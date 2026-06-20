@@ -56,6 +56,19 @@ public class ProductService implements Inventory {
         }
     }
 
+    public Optional<Product> findByName(String name) {
+        String sql = "SELECT id, name, category, quantity, price FROM products WHERE name = ?";
+        try (Connection connection = database.connection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(map(rows)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public boolean update(Product product) {
         String sql = "UPDATE products SET name = ?, category = ?, quantity = ?, price = ? WHERE id = ?";
         try (Connection connection = database.connection();
